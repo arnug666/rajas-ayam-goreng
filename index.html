@@ -144,6 +144,37 @@ article section .add{position:static;width:100%;height:auto;border:0;font:700 14
 .dragging #dish .art{animation-play-state:paused}
 #dish .depart{position:absolute;inset:0;pointer-events:none;animation:none}
 .ctrl button:active,.thumbs button:active,.buy button:active{transform:scale(.91)}
+/* Katalog */
+body{background:#f7f5ef}
+.row{margin-top:clamp(40px,6vw,84px);margin-bottom:22px}
+#title{scroll-margin-top:28px;font-size:clamp(32px,3.5vw,50px);font-weight:700;letter-spacing:-.055em;line-height:1.2}
+#title:before{content:"RAJAS  /  REMPAH NUSANTARA";display:block;font:700 10px Poppins;letter-spacing:.23em;color:#88622c;margin-bottom:10px}
+#q{width:min(305px,100%);font-weight:400;background:#fffefa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%230d5944' stroke-width='1.7'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l5 5'/%3E%3C/svg%3E") no-repeat 18px center;padding:14px 16px 14px 49px;border-color:#dfded3;cursor:text}
+#q:focus{outline:2px solid #32795e}
+nav{padding-bottom:23px;border-bottom:1px solid #dcdcd1;margin-bottom:28px;gap:8px}
+nav button{background:#ebece3;border-color:transparent;color:#36584b;font-weight:500;padding:10px 21px}
+nav .on{background:#064c39;color:#fff}
+main{gap:clamp(16px,2vw,28px)}
+main article{border:1px solid #e7e4d9;background:#fffefa;box-shadow:0 7px 22px #153b2c08;border-radius:24px;transition:box-shadow .28s,transform .28s}
+main article:hover{box-shadow:0 14px 32px #153b2c17}
+main article .crop{position:relative;background:radial-gradient(ellipse at 50% 28%,#ffffff94,transparent 60%),linear-gradient(140deg,var(--light),var(--shade));padding:0 17%;isolation:isolate}
+main .crop:before{content:"";position:absolute;width:72%;aspect-ratio:1;border-radius:50%;border:1px solid #ffffff80;left:14%;top:12%;box-shadow:0 0 0 18px #ffffff18,0 0 0 38px #ffffff12;z-index:-1}
+main .crop .art{scale:1.09;transition:scale .45s ease;filter:drop-shadow(0 12px 10px #372d1930)}
+main article:hover .art{scale:1.15}
+main article>button{background:#fffef8ed;box-shadow:0 2px 8px #143c3010;color:#104a39}
+main article>button[aria-pressed=true]{background:#084a37;color:#ffdf9f}
+main .label{position:absolute;top:17px;left:16px;border-radius:8px;background:#074b37;color:#ffe4aa;letter-spacing:.055em;padding:7px 11px;font-size:11px;font-weight:700}
+main .spicy{background:#943d25;color:#fff4df}
+main article section{padding:clamp(16px,1.7vw,24px)}
+main h3{font-size:clamp(19px,1.55vw,23px);line-height:1.32;color:#073d30}
+main section p{font-size:14px;line-height:1.65;margin:9px 0 20px;color:#54665d}
+main .cost{display:flex;align-items:center;justify-content:space-between;width:100%;padding-top:16px;border-top:1px solid #ebe6d9;gap:6px}
+main .cost b{color:#064a37;font-size:clamp(17px,1.5vw,21px);letter-spacing:-.035em}
+main article section .add{margin:0;width:auto;padding:12px 18px;background:#074b39;border-radius:50px;font-size:13px}
+main article section .add:hover{background:#0e7055}
+#result .cost{width:100%}#result .label{display:none}
+@media(max-width:950px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){main{grid-template-columns:1fr}#q{width:100%;font-size:16px}.row{gap:18px;flex-wrap:wrap}nav button{padding:10px 13px;font-size:12px}main article section{padding:20px}main article .crop{padding:0 19%}}
 </style><!--Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -336,7 +367,9 @@ const $=s=>document.querySelector(s),favorites=new Set(JSON.parse(localStorage.r
 let only=false,category='Semua',matches=[]
 function card(m){
 let n=m.i+1
-return '<article><div class=crop>'+art(m.i)+'</div><section><h3>'+m.name+'</h3>'+(['<b>Best Seller!</b>','<b>Pedas Nampol!</b>'][m.i]||'')+'<p>'+m.desc+'</p><b>Rp'+m.price+'.000</b><button class=add onclick="addMenu('+m.i+')">+ Tambah ke pesanan</button></section><button aria-label="Favorit '+m.name+'" aria-pressed="'+favorites.has(m.i)+'" onclick="toggleFav('+m.i+')">'+(favorites.has(m.i)?'♥':'♡')+'</button></article>'}
+const [light,shade]=[['e6eee0','b4cbb3'],['f9e8d7','e7bba5'],['f6eddb','e7cda5'],['f6ebd9','ddc4a2'],['f8ecd5','e8c896'],['f7f0d8','dfd5a2'],['ffead4','efc39b'],['e7efdc','bbd2b1'],['f7e6d7','e3b895'],['f3e9dd','cfb596'],['eddfd5','c5a998']][m.i]
+const label=['<span class="label">★ Best Seller!</span>','<span class="label spicy">Pedas Nampol!</span>'][m.i]||''
+return '<article style="--light:#'+light+';--shade:#'+shade+'"><div class=crop>'+art(m.i)+label+'</div><section><h3>'+m.name+'</h3><p>'+m.desc+'</p><div class=cost><b>Rp'+m.price+'.000</b><button class=add aria-label="Tambah '+m.name+' ke pesanan" onclick="addMenu('+m.i+')">+ Tambah</button></div></section><button aria-label="Favorit '+m.name+'" aria-pressed="'+favorites.has(m.i)+'" onclick="toggleFav('+m.i+')">'+(favorites.has(m.i)?'♥':'♡')+'</button></article>'}
 function toggleFav(i){favorites.has(i)?favorites.delete(i):favorites.add(i);localStorage.rajasMenuV2=JSON.stringify([...favorites]);render();sync();if(matches.length)showResult()}
 function render(){
 $('#fav').textContent=only?'← Semua menu':'♡ Favorit ('+favorites.size+')'
