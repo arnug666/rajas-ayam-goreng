@@ -111,6 +111,31 @@ h1:has(.long){font-size:9vw}h1{font-size:9.6vw;margin:10px 0}
 .thumbs{width:calc(100% - 95px)}.ctrl{gap:6px}.ctrl button{width:38px;height:38px}
 .thumbs button{border-radius:9px;padding:0}
 }
+body{padding-bottom:110px}body:has(dialog[open]){overflow:hidden}
+header{gap:2.4vw}#basket{margin-left:0;background:white;color:var(--ink);font-weight:700}
+header a:last-of-type{display:inline}
+article{display:flex;flex-direction:column}article section{display:flex;flex-direction:column;align-items:start;flex:1;width:100%}article section p{flex:1}
+article section .add{position:static;width:100%;height:auto;border:0;font:700 14px Poppins;background:#006347;color:white;margin-top:14px;padding:12px}
+#dock{position:fixed;z-index:8;bottom:18px;left:50%;translate:-50% 0;background:#006347;color:white;padding:17px 24px;width:min(92%,510px);box-shadow:0 8px 30px #001f1738;border:1px solid #ffffff50}
+#dock:not([hidden]),.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#order{margin:0 0 0 auto;width:min(100%,485px);height:100dvh;max-height:100dvh;max-width:100%;border-radius:24px 0 0 24px;padding:0;background:#f8fbf9}
+#order[open]{animation:enter .26s ease-out}
+@keyframes enter{from{transform:translateX(100%)}}
+#order h2{font-size:25px;margin:0}
+#order .head{position:sticky;top:0;background:var(--ink);color:white;padding:22px;z-index:1}
+#order .head button{color:white;border:1px solid #ffffff65;padding:7px 12px}
+#lines,#details,#empty{padding:0 22px}
+.line{display:grid;grid-template-columns:66px 1fr;gap:12px;padding:18px 0;border-bottom:1px solid #d4e4dc;font-size:14px}
+.line .art{background-color:#e1ede6;border-radius:14px}
+.line .between{margin-top:9px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button,#order .qty button:first-child{float:none;border:1px solid #b4cec2;padding:0;background:white;width:36px;height:36px;font-size:19px}
+#details label{display:block;font-size:14px;font-weight:bold;margin:18px 0}
+#details input,#details textarea{width:100%;display:block;margin-top:6px;padding:13px;border:1px solid #ccdcd4;border-radius:12px;font:400 16px Poppins;color:var(--ink);cursor:text}
+#details .between{font-size:18px}#details p,#empty p{font-size:13px;color:#446458}
+#order .red{margin:16px 0 8px;padding:16px;background:#00734f}
+#order .more{width:100%;margin-bottom:25px}#empty{padding-top:40px;text-align:center}
+@media(max-width:720px){header{flex-wrap:wrap;align-content:center;height:122px;gap:8px 14px}header a{order:4}header a:last-of-type{margin-left:auto}header button{padding:9px}.cover:before{top:122px}.logo{width:64px;height:50px}#dock{font-size:12px;padding:15px}.buy .red{padding:12px}}
 </style><!--Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -206,11 +231,25 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <div class=cover><div class=wrap>
-<header><div class=logo role=img aria-label="Rajas Ayam Goreng"></div><a href="#title">Katalog menu</a><a href="#rekomendasi" onclick="quiz.showModal();return false">✦ Rekomendasi AI</a><button id=fav></button></header>
+<header><div class=logo role=img aria-label="Rajas Ayam Goreng"></div><a href="#title">Katalog menu</a><a href="#rekomendasi" onclick="quiz.showModal();return false">✦ Rekomendasi AI</a><button id=fav></button><button id=basket onclick="openOrder()"></button></header>
 <div class=stage><div id=copy aria-live=polite></div><div id=dish></div><button id=peek aria-label="Menu berikutnya" onclick="move(1)"></button><div id=badge>REMPAH<br>NUSANTARA</div></div>
 <div class=bottom><div class=thumbs></div><div class=ctrl><output id=count></output><button onclick="move(-1)" aria-label=Sebelumnya>←</button><button onclick="move(1)" aria-label=Berikutnya>→</button></div><a href="#title">Semua menu &nbsp; ↓</a></div>
 </div></div>
 <div class=row><h2 id=title>Daftar menu</h2><input id=q type=search placeholder="Cari menu atau rasa…" aria-label="Cari menu"></div><nav></nav><main></main><footer>Rajas Ayam Goreng · Rempah Nusantara</footer>
+<button id=dock hidden onclick="openOrder()" aria-live=polite></button>
+<dialog id=order aria-labelledby=orderTitle>
+<div class="head between"><h2 id=orderTitle>Pesanan saya</h2><button aria-label="Tutup pesanan" onclick="order.close()">✕</button></div>
+<div id=empty><h3>Keranjang masih kosong</h3><p>Pilih makanan atau minuman yang kamu suka.</p><button class=red onclick="browse()">Lihat menu</button></div>
+<div id=lines></div>
+<form id=details hidden>
+<label>Nama pemesan<input id=buyer autocomplete=name required maxlength=60 pattern=".*\S.*" placeholder="Nama kamu"></label>
+<label>Catatan (opsional)<textarea id=remarks maxlength=300 rows=3 placeholder="Misalnya, sambal dipisah"></textarea></label>
+<div class=between><span>Total menu</span><b id=grand></b></div>
+<p>Konfirmasi ketersediaan, cara menerima pesanan, dan biaya tambahan jika ada di WhatsApp.</p>
+<button class=red type=submit>Lanjut ke WhatsApp ↗</button>
+<p>Tujuan 085659567977. Tekan Kirim di WhatsApp agar pesanan diterima Rajas.</p>
+<button class=more type=button onclick="browse()">+ Tambah menu lain</button>
+</form></dialog>
 <dialog id=quiz><button onclick="quiz.close()" aria-label=Tutup>✕</button><h2>Selera kamu</h2>
 <form id=survey><label>Mau makan apa?<select id=kind><option value="">Apa saja</option><option>Makanan</option><option>Minuman</option></select></label>
 <label>Lebih suka yang mana?<select id=taste><option value="">Semua rasa</option><option>Pedas</option><option>Tidak pedas</option></select></label>
@@ -289,7 +328,7 @@ const $=s=>document.querySelector(s),favorites=new Set(JSON.parse(localStorage.r
 let only=false,category='Semua',matches=[]
 function card(m){
 let n=m.i+1
-return '<article><div class=crop>'+art(m.i)+'</div><section><h3>'+m.name+'</h3>'+(['<b>Best Seller!</b>','<b>Pedas Nampol!</b>'][m.i]||'')+'<p>'+m.desc+'</p><b>Rp'+m.price+'.000</b></section><button aria-label="Favorit '+m.name+'" aria-pressed="'+favorites.has(m.i)+'" onclick="toggleFav('+m.i+')">'+(favorites.has(m.i)?'♥':'♡')+'</button></article>'}
+return '<article><div class=crop>'+art(m.i)+'</div><section><h3>'+m.name+'</h3>'+(['<b>Best Seller!</b>','<b>Pedas Nampol!</b>'][m.i]||'')+'<p>'+m.desc+'</p><b>Rp'+m.price+'.000</b><button class=add onclick="addMenu('+m.i+')">+ Tambah ke pesanan</button></section><button aria-label="Favorit '+m.name+'" aria-pressed="'+favorites.has(m.i)+'" onclick="toggleFav('+m.i+')">'+(favorites.has(m.i)?'♥':'♡')+'</button></article>'}
 function toggleFav(i){favorites.has(i)?favorites.delete(i):favorites.add(i);localStorage.rajasMenuV2=JSON.stringify([...favorites]);render();sync();if(matches.length)showResult()}
 function render(){
 $('#fav').textContent=only?'← Semua menu':'♡ Favorit ('+favorites.size+')'
@@ -320,7 +359,7 @@ let word=['SAMBAL IJO','TERASI','MATAH','SERUNDENG','ES TEH','LEMON','ORANGE','G
 let title=pos<3?'Ayam <span>Goreng</span><br>Sambal <span>'+['Ijo','Terasi','Matah'][pos]+'</span>':pos===3?'Tahu Tempe<br><span>Serundeng</span>':m.name.includes(' ')?m.name.slice(0,m.name.lastIndexOf(' '))+'<br><span>'+m.name.split(' ').pop()+'</span>':'<span class=long>Chocolate</span>'
 let label=['Best Seller!','Pedas Nampol!','Sambal Matah','Rajas'][pos]||'Minuman'
 $('#count').textContent=String(pos+1).padStart(2,'0')+' / 11'
-$('#copy').innerHTML='<span class=tag>'+label.toUpperCase()+'</span><h1>'+title+'</h1><span class=flavor>'+(m.hot?'🌶️ &nbsp; Pedas':m.i===3?'✦ Gurih':'✦ &nbsp; Segar & dingin')+'</span><p>'+(pos===2?'':'')+m.desc+'</p><div class=buy><button class=red onclick="quiz.showModal()">✦ Rekomendasi AI</button><b>Rp'+m.price+'.000</b><button id=heart aria-label="Simpan favorit" onclick="toggleFav('+m.i+')"></button></div>'
+$('#copy').innerHTML='<span class=tag>'+label.toUpperCase()+'</span><h1>'+title+'</h1><span class=flavor>'+(m.hot?'🌶️ &nbsp; Pedas':m.i===3?'✦ Gurih':'✦ &nbsp; Segar & dingin')+'</span><p>'+(pos===2?'':'')+m.desc+'</p><div class=buy><button class=red onclick="addMenu('+m.i+')">+ Pesan</button><b>Rp'+m.price+'.000</b><button id=heart aria-label="Simpan favorit" onclick="toggleFav('+m.i+')"></button></div>'
 sync()
 $('#dish').innerHTML=art(m.i);$('#peek').innerHTML=art(slides[(pos+1)%slides.length])
 $('#badge').innerHTML=word+'<span>'+word+'</span>'
@@ -334,4 +373,50 @@ fav.addEventListener('click',()=>$('#title').scrollIntoView())
 let x0
 $('.stage').ontouchstart=e=>x0=e.touches[0].clientX
 $('.stage').ontouchend=e=>{let dx=x0-e.changedTouches[0].clientX;if(Math.abs(dx)>55)move(Math.sign(dx))}
+const cart=Array(menu.length).fill(0)
+try{
+const saved=JSON.parse(localStorage.getItem('rajasCart1'))
+cart.forEach((_,i)=>{if(Number.isInteger(saved?.[i])&&saved[i]>0&&saved[i]<=99)cart[i]=saved[i]})
+}catch{}
+const priceLabel=n=>'Rp'+(n*1000).toLocaleString('id-ID')
+const items=()=>menu.filter(m=>cart[m.i]>0)
+const total=()=>items().reduce((s,m)=>s+cart[m.i]*m.price,0)
+function displayOrder(){
+ const n=cart.reduce((a,b)=>a+b,0)
+ $('#basket').textContent='Pesanan ('+n+')'
+ $('#dock').hidden=!n
+ $('#dock').innerHTML='<span>'+n+' item · '+priceLabel(total())+'</span><span>Lihat pesanan →</span>'
+ $('#empty').hidden=!!n
+ $('#details').hidden=!n
+ $('#grand').textContent=priceLabel(total())
+ $('#lines').innerHTML=items().map(({i,name,price})=>`<div class=line>${art(i)}<div><b>${name}</b><div>${priceLabel(price)} / item</div><div class=between><div class=qty><button aria-label="Kurangi ${name}" onclick="changeQty(${i},-1)">−</button>${cart[i]}<button aria-label="Tambah ${name}" onclick="changeQty(${i},1)" ${cart[i]>=99?'disabled':''}>+</button></div><b>${priceLabel(cart[i]*price)}</b></div></div></div>`).join('')
+}
+function changeQty(i,delta){
+ cart[i]=Math.min(99,Math.max(0,cart[i]+delta))
+ try{localStorage.setItem('rajasCart1',JSON.stringify(cart))}catch{}
+ displayOrder()
+}
+function openOrder(){
+ if($('#quiz').open)$('#quiz').close()
+ $('#order').showModal()
+ $('#order').scrollTop=0
+}
+function addMenu(i){changeQty(i,1);openOrder()}
+function browse(){
+ $('#order').close()
+ only=false;category='Semua';q.value='';render()
+ $('#title').scrollIntoView()
+}
+function waLink(name,note){
+ const rows=items().map(m=>cart[m.i]+' x '+m.name+' — '+priceLabel(cart[m.i]*m.price))
+ const msg=['Halo Rajas Ayam Goreng, saya '+name+' ingin memesan:',...rows,'Total menu: '+priceLabel(total()),note?'Catatan: '+note:'','Mohon konfirmasi pesanan saya. Terima kasih!'].filter(Boolean).join('\n')
+ return 'https://wa.me/6285659567977?text='+encodeURIComponent(msg)
+}
+$('#details').onsubmit=e=>{
+ e.preventDefault()
+ const buyer=$('#buyer').value.trim()
+ if(!buyer||!items().length)return
+ window.location.assign(waLink(buyer,$('#remarks').value.trim()))
+}
+displayOrder()
 </script></html>
