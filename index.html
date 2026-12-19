@@ -136,6 +136,14 @@ article section .add{position:static;width:100%;height:auto;border:0;font:700 14
 #order .red{margin:16px 0 8px;padding:16px;background:#00734f}
 #order .more{width:100%;margin-bottom:25px}#empty{padding-top:40px;text-align:center}
 @media(max-width:720px){header{flex-wrap:wrap;align-content:center;height:122px;gap:8px 14px}header a{order:4}header a:last-of-type{margin-left:auto}header button{padding:9px}.cover:before{top:122px}.logo{width:64px;height:50px}#dock{font-size:12px;padding:15px}.buy .red{padding:12px}}
+
+.stage{touch-action:pan-y pinch-zoom;user-select:none}
+#dish{cursor:grab;outline-offset:3px;-webkit-tap-highlight-color:transparent}
+#dish:focus-visible{outline:2px solid white;border-radius:50%}
+.dragging #dish{cursor:grabbing;will-change:transform}
+.dragging #dish .art{animation-play-state:paused}
+#dish .depart{position:absolute;inset:0;pointer-events:none;animation:none}
+.ctrl button:active,.thumbs button:active,.buy button:active{transform:scale(.91)}
 </style><!--Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -232,7 +240,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <div class=cover><div class=wrap>
 <header><div class=logo role=img aria-label="Rajas Ayam Goreng"></div><a href="#title">Katalog menu</a><a href="#rekomendasi" onclick="quiz.showModal();return false">✦ Rekomendasi AI</a><button id=fav></button><button id=basket onclick="openOrder()"></button></header>
-<div class=stage><div id=copy aria-live=polite></div><div id=dish></div><button id=peek aria-label="Menu berikutnya" onclick="move(1)"></button><div id=badge>REMPAH<br>NUSANTARA</div></div>
+<div class=stage><div id=copy aria-live=polite></div><div id=dish role=button tabindex=0 aria-label="Klik untuk menu berikutnya atau geser ke kiri dan kanan"></div><button id=peek aria-label="Menu berikutnya" onclick="move(1)"></button><div id=badge>REMPAH<br>NUSANTARA</div></div>
 <div class=bottom><div class=thumbs></div><div class=ctrl><output id=count></output><button onclick="move(-1)" aria-label=Sebelumnya>←</button><button onclick="move(1)" aria-label=Berikutnya>→</button></div><a href="#title">Semua menu &nbsp; ↓</a></div>
 </div></div>
 <div class=row><h2 id=title>Daftar menu</h2><input id=q type=search placeholder="Cari menu atau rasa…" aria-label="Cari menu"></div><nav></nav><main></main><footer>Rajas Ayam Goreng · Rempah Nusantara</footer>
@@ -352,7 +360,9 @@ function art(i){return '<div class="art d'+i+'"></div>'}
 const slides=menu.map(m=>m.i)
 let pos=0
 function sync(){let h=$('#heart');if(h)h.textContent=favorites.has(slides[pos])?'♥':'♡'}
-function move(step){
+function move(step,from='none'){
+const box=$('#dish'), previous=box.querySelector('.art')
+box.getAnimations().forEach(a=>a.cancel())
 pos=(pos+step+slides.length)%slides.length
 let m=menu[slides[pos]]
 let word=['SAMBAL IJO','TERASI','MATAH','SERUNDENG','ES TEH','LEMON','ORANGE','GREEN','THAI TEA','LATTE','CHOCOLATE'][pos]
@@ -365,14 +375,63 @@ $('#dish').innerHTML=art(m.i);$('#peek').innerHTML=art(slides[(pos+1)%slides.len
 $('#badge').innerHTML=word+'<span>'+word+'</span>'
 $('.thumbs').innerHTML=Array.from({length:5},(_,k)=>(Math.min(6,Math.max(0,pos-2))+k)).map(i=>'<button class="'+(i===pos?'chosen':'')+'" aria-label="'+menu[i].name+'" onclick="move('+(i-pos)+')">'+art(i)+'</button>').join('')
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-$('#dish').animate([{transform:'translateX('+((Math.sign(step)||1)*60)+'%) scale(.68) rotate(12deg)',opacity:0},{transform:'none',opacity:1}],{duration:570,easing:'cubic-bezier(.2,.75,.2,1)'})
+const dir=Math.sign(step)||1
+if(previous&&step){
+ previous.classList.add('depart')
+ box.append(previous)
+ const exit=previous.animate([{transform:from||'none',opacity:1},{transform:'translateX('+(-dir*92)+'%) rotate('+(-dir*17)+'deg) scale(.79)',opacity:0}],{duration:310,easing:'ease-out',fill:'forwards'})
+ exit.onfinish=()=>previous.remove()
+}
+box.firstElementChild.animate([{transform:'translateX('+(dir*72)+'%) scale(.8) rotate('+(dir*13)+'deg)',opacity:0},{transform:'none',opacity:1}],{duration:465,easing:'cubic-bezier(.16,.85,.28,1)'})
 $('#copy').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],400)}
 }
 move(0)
 fav.addEventListener('click',()=>$('#title').scrollIntoView())
-let x0
-$('.stage').ontouchstart=e=>x0=e.touches[0].clientX
-$('.stage').ontouchend=e=>{let dx=x0-e.changedTouches[0].clientX;if(Math.abs(dx)>55)move(Math.sign(dx))}
+const stage=$('.stage'),dish=$('#dish')
+let gesture=null
+function resetDrag(){
+ gesture=null
+ stage.classList.remove('dragging')
+ dish.style.transform=''
+}
+stage.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||gesture||e.target.closest('button,a,input,select,textarea'))return
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,tap:dish.contains(e.target),dx:0}
+ stage.setPointerCapture(e.pointerId)
+ stage.classList.add('dragging')
+ dish.getAnimations().forEach(a=>a.cancel())
+}
+stage.onpointermove=e=>{
+ const g=gesture
+ if(!g||g.id!==e.pointerId)return
+ const x=e.clientX-g.x,y=e.clientY-g.y
+ if(!g.horizontal){
+  if(Math.hypot(x,y)<6)return
+  if(Math.abs(y)>Math.abs(x)){resetDrag();return}
+  g.horizontal=true
+ }
+ g.dx=x
+ const w=dish.offsetWidth
+ const shift=Math.max(-w*.75,Math.min(w*.75,x))
+ dish.style.transform='translate3d('+shift+'px,0,0) rotate('+(shift/w*18)+'deg)'
+}
+stage.onpointerup=e=>{
+ const g=gesture
+ if(!g||g.id!==e.pointerId)return
+ const dx=e.clientX-g.x,elapsed=e.timeStamp-g.t
+ const from=dish.style.transform
+ resetDrag()
+ if(!g.horizontal&&g.tap&&Math.hypot(dx,e.clientY-g.y)<6&&elapsed<550){move(1);return}
+ if(g.horizontal&&(Math.abs(dx)>=Math.min(85,dish.offsetWidth*.2)||(elapsed<240&&Math.abs(dx)>28))){
+  move(dx<0?1:-1,from)
+ }else if(from&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  dish.animate([{transform:from},{transform:'none'}],{duration:335,easing:'cubic-bezier(.2,.85,.3,1.18)'})
+ }
+}
+stage.onpointercancel=stage.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)resetDrag()}
+dish.onkeydown=e=>{
+ if(['Enter',' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
+}
 const cart=Array(menu.length).fill(0)
 try{
 const saved=JSON.parse(localStorage.getItem('rajasCart1'))
